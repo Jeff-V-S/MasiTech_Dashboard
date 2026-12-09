@@ -10,8 +10,8 @@ interface Props {
   onSave: (data: NewActivity) => Promise<void>;
 }
 
-const INPUT = 'w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-masiTeal outline-none';
-const LABEL = 'block text-xs font-bold uppercase text-slate-600 mb-1';
+const INPUT = 'w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-masiTeal/40 focus:border-masiTeal outline-none transition';
+const LABEL = 'block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5';
 
 export default function ActivityModal({ activity, onClose, onSave }: Props) {
   const editing = activity !== undefined;
@@ -38,7 +38,7 @@ export default function ActivityModal({ activity, onClose, onSave }: Props) {
   return (
     <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
       <div className="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden">
-        <div className="bg-masiNavy p-4 text-white flex justify-between items-center">
+        <div className="bg-gradient-to-r from-masiNavy to-masiTeal px-5 py-4 text-white flex justify-between items-center">
           <h3 className="font-bold text-lg">{editing ? 'Editar Atividade' : 'Nova Atividade'}</h3>
           <button onClick={onClose} aria-label="Fechar" className="text-slate-300 hover:text-white text-xl">&times;</button>
         </div>
@@ -64,7 +64,7 @@ export default function ActivityModal({ activity, onClose, onSave }: Props) {
             <div>
               <label className={LABEL} htmlFor="stageSelect">{editing ? 'Etapa' : 'Etapa Inicial'}</label>
               <select id="stageSelect" value={form.stage} onChange={e => set('stage', e.target.value as Stage)} className={INPUT}>
-                {STAGES.map(s => <option key={s} value={s}>{STAGE_STYLES[s].title}</option>)}
+                {STAGES.map((s, i) => <option key={s} value={s}>{`${i + 1}. ${STAGE_STYLES[s].title}`}</option>)}
               </select>
             </div>
             <div>

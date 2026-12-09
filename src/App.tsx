@@ -70,7 +70,7 @@ export default function App() {
   return (
     <>
       <Header synced={synced} onNew={() => setModalOpen(true)} />
-      <main className="flex-1 max-w-7xl w-full mx-auto p-4 space-y-6">
+      <main className="flex-1 max-w-[1720px] w-full mx-auto p-4 space-y-5">
         <Metrics activities={activities} />
         <SearchBar value={search} onChange={setSearch} shown={visible.length} total={activities.length} />
         <div className="flex gap-4 overflow-x-auto pb-4 custom-scroll items-start">

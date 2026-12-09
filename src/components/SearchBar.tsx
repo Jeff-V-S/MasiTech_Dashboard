@@ -32,7 +32,7 @@ export default function SearchBar({ value, onChange, shown, total }: Props) {
           }}
           placeholder="Pesquisar OS por código, nome, cliente, prioridade ou material…"
           aria-label="Pesquisar OS"
-          className="w-full pl-9 pr-9 py-2.5 rounded-xl border border-slate-300 bg-white text-sm shadow-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-masiTeal/40 focus:border-masiTeal [&::-webkit-search-cancel-button]:hidden"
+          className="w-full pl-9 pr-9 py-2.5 rounded-xl border border-slate-200 bg-white text-sm shadow-soft placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-masiTeal/40 focus:border-masiTeal [&::-webkit-search-cancel-button]:hidden"
         />
         {searching && (
           <button
