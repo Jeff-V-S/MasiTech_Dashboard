@@ -8,10 +8,11 @@ interface Props {
   style: StageStyle;
   activities: Activity[];
   onMove: (id: string, stage: Stage) => void;
+  onEdit: (activity: Activity) => void;
   onDelete: (id: string) => void;
 }
 
-export default function KanbanColumn({ stage, style, activities, onMove, onDelete }: Props) {
+export default function KanbanColumn({ stage, style, activities, onMove, onEdit, onDelete }: Props) {
   const [over, setOver] = useState(false);
   const idx = STAGES.indexOf(stage);
 
@@ -45,6 +46,7 @@ export default function KanbanColumn({ stage, style, activities, onMove, onDelet
             activity={act}
             onPrev={idx > 0 ? () => onMove(act.id, STAGES[idx - 1]) : undefined}
             onNext={idx < STAGES.length - 1 ? () => onMove(act.id, STAGES[idx + 1]) : undefined}
+            onEdit={() => onEdit(act)}
             onDelete={() => onDelete(act.id)}
           />
         ))}

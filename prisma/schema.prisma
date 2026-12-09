@@ -15,5 +15,6 @@ model Activity {
   client    String?
   stage     String
   priority  String   @default("Média")
+  material  String?
   createdAt DateTime @default(now())
 }

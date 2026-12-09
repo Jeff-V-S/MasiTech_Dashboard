@@ -15,7 +15,7 @@ const normalize = (text: string) =>
   text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 const matches = (a: Activity, terms: string[]) => {
-  const haystack = normalize([a.code, a.name, a.client ?? '', a.priority].join(' '));
+  const haystack = normalize([a.code, a.name, a.client ?? '', a.priority, a.material ?? ''].join(' '));
   return terms.every(term => haystack.includes(term));
 };
 
@@ -23,6 +23,7 @@ export default function App() {
   const [activities, setActivities] = useState<Activity[]>([]);
   const [synced, setSynced] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState<Activity | null>(null);
   const [search, setSearch] = useState('');
 
   const terms = normalize(search).split(/\s+/).filter(Boolean);
@@ -60,6 +61,10 @@ export default function App() {
     setActivities(list => list.map(a => (a.id === id ? { ...a, stage } : a)));
     return run(() => sendAction({ action: 'UPDATE_STAGE', id, stage }));
   };
+  const update = (id: string, data: NewActivity) => {
+    setActivities(list => list.map(a => (a.id === id ? { ...a, ...data } : a)));
+    return run(() => sendAction({ action: 'UPDATE', id, ...data }));
+  };
   const remove = (id: string) => run(() => sendAction({ action: 'DELETE', id }));
 
   return (
@@ -76,12 +81,21 @@ export default function App() {
               style={STAGE_STYLES[stage]}
               activities={visible.filter(a => a.stage === stage)}
               onMove={move}
+              onEdit={setEditing}
               onDelete={remove}
             />
           ))}
         </div>
       </main>
       {modalOpen && <ActivityModal onClose={() => setModalOpen(false)} onSave={create} />}
+      {editing && (
+        <ActivityModal
+          key={editing.id}
+          activity={editing}
+          onClose={() => setEditing(null)}
+          onSave={data => update(editing.id, data)}
+        />
+      )}
     </>
   );
 }

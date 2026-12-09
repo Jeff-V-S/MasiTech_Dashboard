@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { STAGES, STAGE_STYLES } from '../types';
-import type { NewActivity, Priority, Stage } from '../types';
+import type { Activity, NewActivity, Priority, Stage } from '../types';
 
 interface Props {
+  /** Quando informado, o modal abre preenchido para editar esta atividade. */
+  activity?: Activity;
   onClose: () => void;
   onSave: (data: NewActivity) => Promise<void>;
 }
@@ -11,20 +13,24 @@ interface Props {
 const INPUT = 'w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-masiTeal outline-none';
 const LABEL = 'block text-xs font-bold uppercase text-slate-600 mb-1';
 
-export default function ActivityModal({ onClose, onSave }: Props) {
+export default function ActivityModal({ activity, onClose, onSave }: Props) {
+  const editing = activity !== undefined;
   const [form, setForm] = useState<NewActivity>({
-    name: '',
-    code: '',
-    client: '',
-    stage: STAGES[0],
-    priority: 'Média'
+    name: activity?.name ?? '',
+    code: activity?.code ?? '',
+    client: activity?.client ?? '',
+    stage: activity?.stage ?? STAGES[0],
+    priority: activity?.priority ?? 'Média',
+    material: activity?.material ?? ''
   });
+  const [saving, setSaving] = useState(false);
 
   const set = <K extends keyof NewActivity>(key: K, value: NewActivity[K]) =>
     setForm(f => ({ ...f, [key]: value }));
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    setSaving(true);
     await onSave(form);
     onClose();
   };
@@ -33,7 +39,7 @@ export default function ActivityModal({ onClose, onSave }: Props) {
     <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
       <div className="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden">
         <div className="bg-masiNavy p-4 text-white flex justify-between items-center">
-          <h3 className="font-bold text-lg">Nova Atividade</h3>
+          <h3 className="font-bold text-lg">{editing ? 'Editar Atividade' : 'Nova Atividade'}</h3>
           <button onClick={onClose} aria-label="Fechar" className="text-slate-300 hover:text-white text-xl">&times;</button>
         </div>
         <form onSubmit={submit} className="p-6 space-y-4">
@@ -56,7 +62,7 @@ export default function ActivityModal({ onClose, onSave }: Props) {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className={LABEL} htmlFor="stageSelect">Etapa Inicial</label>
+              <label className={LABEL} htmlFor="stageSelect">{editing ? 'Etapa' : 'Etapa Inicial'}</label>
               <select id="stageSelect" value={form.stage} onChange={e => set('stage', e.target.value as Stage)} className={INPUT}>
                 {STAGES.map(s => <option key={s} value={s}>{STAGE_STYLES[s].title}</option>)}
               </select>
@@ -70,9 +76,16 @@ export default function ActivityModal({ onClose, onSave }: Props) {
               </select>
             </div>
           </div>
+          <div>
+            <label className={LABEL} htmlFor="materialUsed">Material usado</label>
+            <textarea id="materialUsed" rows={3} value={form.material} onChange={e => set('material', e.target.value)}
+              placeholder="Ex: 4 barras de tubo 50x50, 2 chapas 3mm, 1 lata de primer" className={`${INPUT} resize-y`} />
+          </div>
           <div className="flex justify-end space-x-3 pt-4 border-t border-slate-200">
             <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-100 text-sm font-medium">Cancelar</button>
-            <button type="submit" className="px-5 py-2 rounded-lg bg-masiTeal hover:bg-teal-600 text-white font-medium text-sm shadow">Salvar no Postgres</button>
+            <button type="submit" disabled={saving} className="px-5 py-2 rounded-lg bg-masiTeal hover:bg-teal-600 disabled:opacity-60 text-white font-medium text-sm shadow">
+              {saving ? 'Salvando…' : editing ? 'Salvar alterações' : 'Salvar no Postgres'}
+            </button>
           </div>
         </form>
       </div>

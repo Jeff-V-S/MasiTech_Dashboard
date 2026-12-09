@@ -17,6 +17,7 @@ export interface Activity {
   client: string | null;
   stage: Stage;
   priority: Priority;
+  material: string | null;
   createdAt: string;
 }
 
@@ -26,10 +27,12 @@ export interface NewActivity {
   client: string;
   stage: Stage;
   priority: Priority;
+  material: string;
 }
 
 export type ActivityAction =
   | ({ action: 'CREATE' } & Partial<NewActivity>)
+  | ({ action: 'UPDATE'; id: string } & Partial<NewActivity>)
   | { action: 'UPDATE_STAGE'; id: string; stage: Stage }
   | { action: 'DELETE'; id: string };
 

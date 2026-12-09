@@ -6,13 +6,14 @@ const prisma = globalForPrisma.prisma || new PrismaClient();
 if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
 
 interface ActionBody {
-  action?: 'CREATE' | 'UPDATE_STAGE' | 'DELETE';
+  action?: 'CREATE' | 'UPDATE' | 'UPDATE_STAGE' | 'DELETE';
   id?: string;
   stage?: string;
   name?: string;
   code?: string;
   client?: string;
   priority?: string;
+  material?: string;
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -33,7 +34,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     if (req.method === 'POST') {
-      const { action, id, stage, name, code, client, priority } = (req.body || {}) as ActionBody;
+      const { action, id, stage, name, code, client, priority, material } = (req.body || {}) as ActionBody;
 
       if (action === 'CREATE') {
         const newAct = await prisma.activity.create({
@@ -42,10 +43,26 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             code: code || 'MST-000',
             client: client || '',
             stage: stage || 'Preparo do Material',
-            priority: priority || 'Média'
+            priority: priority || 'Média',
+            material: material || ''
           }
         });
         return res.status(200).json(newAct);
+      }
+
+      if (action === 'UPDATE' && id) {
+        const updated = await prisma.activity.update({
+          where: { id },
+          data: {
+            ...(name !== undefined && { name: name || 'Sem Nome' }),
+            ...(code !== undefined && { code: code || 'MST-000' }),
+            ...(client !== undefined && { client }),
+            ...(stage !== undefined && { stage }),
+            ...(priority !== undefined && { priority }),
+            ...(material !== undefined && { material })
+          }
+        });
+        return res.status(200).json(updated);
       }
 
       if (action === 'UPDATE_STAGE' && id && stage) {
