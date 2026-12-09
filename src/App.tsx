@@ -6,13 +6,27 @@ import Header from './components/Header';
 import Metrics from './components/Metrics';
 import KanbanColumn from './components/KanbanColumn';
 import ActivityModal from './components/ActivityModal';
+import SearchBar from './components/SearchBar';
 
 const POLL_MS = 3000;
+
+// Minúsculas e sem acentos, para "solda" achar "Soldagem" e "joao" achar "João".
+const normalize = (text: string) =>
+  text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+const matches = (a: Activity, terms: string[]) => {
+  const haystack = normalize([a.code, a.name, a.client ?? '', a.priority].join(' '));
+  return terms.every(term => haystack.includes(term));
+};
 
 export default function App() {
   const [activities, setActivities] = useState<Activity[]>([]);
   const [synced, setSynced] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
+  const [search, setSearch] = useState('');
+
+  const terms = normalize(search).split(/\s+/).filter(Boolean);
+  const visible = terms.length ? activities.filter(a => matches(a, terms)) : activities;
 
   const load = useCallback(async () => {
     try {
@@ -53,13 +67,14 @@ export default function App() {
       <Header synced={synced} onNew={() => setModalOpen(true)} />
       <main className="flex-1 max-w-7xl w-full mx-auto p-4 space-y-6">
         <Metrics activities={activities} />
+        <SearchBar value={search} onChange={setSearch} shown={visible.length} total={activities.length} />
         <div className="flex gap-4 overflow-x-auto pb-4 custom-scroll items-start">
           {STAGES.map(stage => (
             <KanbanColumn
               key={stage}
               stage={stage}
               style={STAGE_STYLES[stage]}
-              activities={activities.filter(a => a.stage === stage)}
+              activities={visible.filter(a => a.stage === stage)}
               onMove={move}
               onDelete={remove}
             />
