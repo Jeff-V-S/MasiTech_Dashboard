@@ -14,7 +14,37 @@ interface ActionBody {
   client?: string;
   priority?: string;
   material?: string;
+  orderNumber?: string;
+  quantityTotal?: number | string | null;
+  quantityDelivered?: number | string | null;
+  /** Data no formato AAAA-MM-DD; vazio ou null apaga a data. */
+  dueDate?: string | null;
+  notes?: string;
 }
+
+/** Número inteiro >= 0, ou null quando vazio/inválido. */
+const toQuantity = (value: number | string | null | undefined) => {
+  if (value === null || value === undefined || value === '') return null;
+  const n = Math.floor(Number(value));
+  return Number.isFinite(n) && n >= 0 ? n : null;
+};
+
+/** Guarda a data à meia-noite UTC para não "andar" um dia por causa do fuso horário. */
+const toDueDate = (value: string | null | undefined) => {
+  if (!value) return null;
+  const d = new Date(`${value.slice(0, 10)}T00:00:00.000Z`);
+  return Number.isNaN(d.getTime()) ? null : d;
+};
+
+/** Campos extras da OS, só os que vieram na requisição. */
+const extraFields = (body: ActionBody) => ({
+  ...(body.material !== undefined && { material: body.material }),
+  ...(body.orderNumber !== undefined && { orderNumber: body.orderNumber }),
+  ...(body.quantityTotal !== undefined && { quantityTotal: toQuantity(body.quantityTotal) }),
+  ...(body.quantityDelivered !== undefined && { quantityDelivered: toQuantity(body.quantityDelivered) }),
+  ...(body.dueDate !== undefined && { dueDate: toDueDate(body.dueDate) }),
+  ...(body.notes !== undefined && { notes: body.notes })
+});
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -34,7 +64,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     if (req.method === 'POST') {
-      const { action, id, stage, name, code, client, priority, material } = (req.body || {}) as ActionBody;
+      const body = (req.body || {}) as ActionBody;
+      const { action, id, stage, name, code, client, priority } = body;
 
       if (action === 'CREATE') {
         const newAct = await prisma.activity.create({
@@ -44,7 +75,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             client: client || '',
             stage: stage || 'Preparo do Material',
             priority: priority || 'Média',
-            material: material || ''
+            material: '',
+            ...extraFields(body)
           }
         });
         return res.status(200).json(newAct);
@@ -59,7 +91,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             ...(client !== undefined && { client }),
             ...(stage !== undefined && { stage }),
             ...(priority !== undefined && { priority }),
-            ...(material !== undefined && { material })
+            ...extraFields(body)
           }
         });
         return res.status(200).json(updated);

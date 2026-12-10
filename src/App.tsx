@@ -15,7 +15,7 @@ const normalize = (text: string) =>
   text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 const matches = (a: Activity, terms: string[]) => {
-  const haystack = normalize([a.code, a.name, a.client ?? '', a.priority, a.material ?? ''].join(' '));
+  const haystack = normalize([a.code, a.name, a.client ?? '', a.priority, a.material ?? '', a.orderNumber ?? '', a.notes ?? ''].join(' '));
   return terms.every(term => haystack.includes(term));
 };
 

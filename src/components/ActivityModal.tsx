@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { STAGES, STAGE_STYLES } from '../types';
 import type { Activity, NewActivity, Priority, Stage } from '../types';
+import { toDateKey } from '../dates';
 
 interface Props {
   /** Quando informado, o modal abre preenchido para editar esta atividade. */
@@ -15,34 +16,51 @@ const LABEL = 'block text-[11px] font-semibold uppercase tracking-wider text-sla
 
 export default function ActivityModal({ activity, onClose, onSave }: Props) {
   const editing = activity !== undefined;
-  const [form, setForm] = useState<NewActivity>({
+  // Tudo como texto enquanto se digita; convertido para número/data ao salvar.
+  const [form, setForm] = useState({
     name: activity?.name ?? '',
     code: activity?.code ?? '',
     client: activity?.client ?? '',
     stage: activity?.stage ?? STAGES[0],
-    priority: activity?.priority ?? 'Média',
-    material: activity?.material ?? ''
+    priority: activity?.priority ?? ('Média' as Priority),
+    material: activity?.material ?? '',
+    orderNumber: activity?.orderNumber ?? '',
+    quantityTotal: activity?.quantityTotal?.toString() ?? '',
+    quantityDelivered: activity?.quantityDelivered?.toString() ?? '',
+    dueDate: toDateKey(activity?.dueDate),
+    notes: activity?.notes ?? ''
   });
   const [saving, setSaving] = useState(false);
 
-  const set = <K extends keyof NewActivity>(key: K, value: NewActivity[K]) =>
-    setForm(f => ({ ...f, [key]: value }));
+  type Form = typeof form;
+  const set = <K extends keyof Form>(key: K, value: Form[K]) => setForm(f => ({ ...f, [key]: value }));
+
+  const toNumber = (v: string) => (v.trim() === '' ? null : Math.max(0, Math.floor(Number(v))));
+  const total = toNumber(form.quantityTotal);
+  const delivered = toNumber(form.quantityDelivered);
+  const overDelivered = total !== null && delivered !== null && delivered > total;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    await onSave(form);
+    const data: NewActivity = {
+      ...form,
+      quantityTotal: total,
+      quantityDelivered: delivered,
+      dueDate: form.dueDate || null
+    };
+    await onSave(data);
     onClose();
   };
 
   return (
     <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden">
+      <div className="bg-white rounded-2xl shadow-xl max-w-xl w-full overflow-hidden flex flex-col max-h-[92vh]">
         <div className="bg-gradient-to-r from-masiNavy to-masiTeal px-5 py-4 text-white flex justify-between items-center">
           <h3 className="font-bold text-lg">{editing ? 'Editar Atividade' : 'Nova Atividade'}</h3>
           <button onClick={onClose} aria-label="Fechar" className="text-slate-300 hover:text-white text-xl">&times;</button>
         </div>
-        <form onSubmit={submit} className="p-6 space-y-4">
+        <form onSubmit={submit} className="p-6 space-y-4 overflow-y-auto">
           <div>
             <label className={LABEL} htmlFor="itemName">Nome do Item / Estrutura</label>
             <input id="itemName" required value={form.name} onChange={e => set('name', e.target.value)}
@@ -76,10 +94,54 @@ export default function ActivityModal({ activity, onClose, onSave }: Props) {
               </select>
             </div>
           </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className={LABEL} htmlFor="orderNumber">Número do pedido</label>
+              <input id="orderNumber" value={form.orderNumber} onChange={e => set('orderNumber', e.target.value)}
+                placeholder="Ex: PED-2026-045" className={INPUT} />
+            </div>
+            <div>
+              <label className={LABEL} htmlFor="dueDate">Data de entrega</label>
+              <input id="dueDate" type="date" value={form.dueDate} onChange={e => set('dueDate', e.target.value)}
+                className={INPUT} />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className={LABEL} htmlFor="quantityTotal">Quantidade total</label>
+              <input id="quantityTotal" type="number" min={0} step={1} inputMode="numeric" value={form.quantityTotal}
+                onChange={e => set('quantityTotal', e.target.value)} placeholder="Ex: 20" className={INPUT} />
+            </div>
+            <div>
+              <label className={LABEL} htmlFor="quantityDelivered">Quantidade entregue</label>
+              <input id="quantityDelivered" type="number" min={0} step={1} inputMode="numeric" value={form.quantityDelivered}
+                onChange={e => set('quantityDelivered', e.target.value)} placeholder="Ex: 8" className={INPUT} />
+            </div>
+          </div>
+          {total !== null && total > 0 && (
+            <div className="-mt-1">
+              <div className="flex justify-between text-xs text-slate-500 mb-1">
+                <span>Entregue</span>
+                <span className={`tabular-nums font-semibold ${overDelivered ? 'text-red-600' : 'text-slate-700'}`}>
+                  {delivered ?? 0} de {total} ({Math.round(((delivered ?? 0) / total) * 100)}%)
+                </span>
+              </div>
+              <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                <div className={`h-full rounded-full ${overDelivered ? 'bg-red-500' : 'bg-masiTeal'}`}
+                  style={{ width: `${Math.min(100, ((delivered ?? 0) / total) * 100)}%` }} />
+              </div>
+              {overDelivered && <p className="text-xs text-red-600 mt-1">A quantidade entregue está maior que a total.</p>}
+            </div>
+          )}
           <div>
             <label className={LABEL} htmlFor="materialUsed">Material usado</label>
             <textarea id="materialUsed" rows={3} value={form.material} onChange={e => set('material', e.target.value)}
               placeholder="Ex: 4 barras de tubo 50x50, 2 chapas 3mm, 1 lata de primer" className={`${INPUT} resize-y`} />
+          </div>
+          <div>
+            <label className={LABEL} htmlFor="notes">Observação</label>
+            <textarea id="notes" rows={3} value={form.notes} onChange={e => set('notes', e.target.value)}
+              placeholder="Anotações sobre a OS" className={`${INPUT} resize-y`} />
           </div>
           <div className="flex justify-end space-x-3 pt-4 border-t border-slate-200">
             <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-100 text-sm font-medium">Cancelar</button>

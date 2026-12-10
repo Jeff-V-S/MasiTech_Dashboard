@@ -1,6 +1,19 @@
 import { useState } from 'react';
 import { PRIORITY_STYLES } from '../types';
 import type { Activity } from '../types';
+import { daysUntil, formatDate } from '../dates';
+
+/** Texto e cor da data de entrega: atrasada (vermelho), perto (amarelo) ou normal. */
+function dueInfo(activity: Activity) {
+  const days = daysUntil(activity.dueDate);
+  if (days === null) return null;
+  const date = formatDate(activity.dueDate);
+  if (activity.stage === 'Conclusão') return { text: date, tone: 'bg-slate-50 text-slate-500 ring-slate-200' };
+  if (days < 0) return { text: `${date} · atrasada ${-days} ${-days === 1 ? 'dia' : 'dias'}`, tone: 'bg-red-50 text-red-700 ring-red-200' };
+  if (days === 0) return { text: `${date} · hoje`, tone: 'bg-amber-50 text-amber-700 ring-amber-200' };
+  if (days <= 3) return { text: `${date} · em ${days} ${days === 1 ? 'dia' : 'dias'}`, tone: 'bg-amber-50 text-amber-700 ring-amber-200' };
+  return { text: date, tone: 'bg-slate-50 text-slate-600 ring-slate-200' };
+}
 
 interface Props {
   activity: Activity;
@@ -13,6 +26,7 @@ interface Props {
 export default function ActivityCard({ activity, onPrev, onNext, onEdit, onDelete }: Props) {
   const [dragging, setDragging] = useState(false);
   const priority = activity.priority || 'Média';
+  const due = dueInfo(activity);
 
   return (
     <div
@@ -42,6 +56,18 @@ export default function ActivityCard({ activity, onPrev, onNext, onEdit, onDelet
         </svg>
         <span className="truncate">{activity.client || 'Sem obra'}</span>
       </p>
+      <div className="mt-2">
+        {due ? (
+          <span className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md ring-1 ${due.tone}`}>
+            <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="w-3.5 h-3.5 shrink-0">
+              <path fillRule="evenodd" d="M5.75 2a.75.75 0 0 1 .75.75V4h7V2.75a.75.75 0 0 1 1.5 0V4h.25A2.75 2.75 0 0 1 18 6.75v8.5A2.75 2.75 0 0 1 15.25 18H4.75A2.75 2.75 0 0 1 2 15.25v-8.5A2.75 2.75 0 0 1 4.75 4H5V2.75A.75.75 0 0 1 5.75 2Zm-1 5.5c-.69 0-1.25.56-1.25 1.25v6.5c0 .69.56 1.25 1.25 1.25h10.5c.69 0 1.25-.56 1.25-1.25v-6.5c0-.69-.56-1.25-1.25-1.25H4.75Z" clipRule="evenodd" />
+            </svg>
+            Entrega: {due.text}
+          </span>
+        ) : (
+          <span className="text-[11px] text-slate-400 italic">Sem data de entrega</span>
+        )}
+      </div>
       {/* Os botões não devem abrir a OS ao serem clicados. */}
       <div onClick={e => e.stopPropagation()} className="flex justify-between items-center mt-3 pt-2.5 border-t border-slate-100">
         <div className="flex items-center gap-1">

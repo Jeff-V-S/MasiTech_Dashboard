@@ -18,6 +18,12 @@ export interface Activity {
   stage: Stage;
   priority: Priority;
   material: string | null;
+  orderNumber: string | null;
+  quantityTotal: number | null;
+  quantityDelivered: number | null;
+  /** Data de entrega (ISO vindo da API, ou AAAA-MM-DD logo após editar). */
+  dueDate: string | null;
+  notes: string | null;
   createdAt: string;
 }
 
@@ -28,6 +34,12 @@ export interface NewActivity {
   stage: Stage;
   priority: Priority;
   material: string;
+  orderNumber: string;
+  quantityTotal: number | null;
+  quantityDelivered: number | null;
+  /** AAAA-MM-DD, ou null sem data. */
+  dueDate: string | null;
+  notes: string;
 }
 
 export type ActivityAction =

@@ -16,5 +16,10 @@ model Activity {
   stage     String
   priority  String   @default("Média")
   material  String?
+  orderNumber       String?
+  quantityTotal     Int?
+  quantityDelivered Int?
+  dueDate           DateTime?
+  notes             String?
   createdAt DateTime @default(now())
 }
