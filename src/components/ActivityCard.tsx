@@ -27,6 +27,7 @@ export default function ActivityCard({ activity, onPrev, onNext, onEdit, onDelet
   const [dragging, setDragging] = useState(false);
   const priority = activity.priority || 'Média';
   const due = dueInfo(activity);
+  const urgent = priority === 'Alta';
 
   return (
     <div
@@ -39,13 +40,19 @@ export default function ActivityCard({ activity, onPrev, onNext, onEdit, onDelet
       onDragEnd={() => setDragging(false)}
       onClick={onEdit}
       title="Clique para abrir a OS"
-      className={`group bg-white p-3.5 rounded-xl shadow-soft ring-1 ring-slate-200/80 hover:ring-masiTeal/40 hover:shadow-lift hover:-translate-y-0.5 transition-all duration-150 cursor-pointer active:cursor-grabbing ${dragging ? 'opacity-40 rotate-1' : ''}`}
+      className={`group p-3.5 rounded-xl shadow-soft ${
+        urgent
+          ? 'bg-red-50 ring-2 ring-red-400 border-l-4 border-red-500 hover:ring-red-500'
+          : 'bg-white ring-1 ring-slate-200/80 hover:ring-masiTeal/40'
+      } hover:shadow-lift hover:-translate-y-0.5 transition-all duration-150 cursor-pointer active:cursor-grabbing ${dragging ? 'opacity-40 rotate-1' : ''}`}
     >
       <div className="flex justify-between items-center gap-2">
         <span className="text-[11px] font-semibold font-mono px-2 py-0.5 rounded-md bg-masiNavy/5 text-masiNavy">
           {activity.code || 'MST'}
         </span>
-        <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ring-1 ${PRIORITY_STYLES[priority] ?? PRIORITY_STYLES['Média']}`}>
+        <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ring-1 ${
+          urgent ? 'bg-red-600 text-white ring-red-600' : PRIORITY_STYLES[priority] ?? PRIORITY_STYLES['Média']
+        }`}>
           {priority}
         </span>
       </div>
@@ -69,7 +76,7 @@ export default function ActivityCard({ activity, onPrev, onNext, onEdit, onDelet
         )}
       </div>
       {/* Os botões não devem abrir a OS ao serem clicados. */}
-      <div onClick={e => e.stopPropagation()} className="flex justify-between items-center mt-3 pt-2.5 border-t border-slate-100">
+      <div onClick={e => e.stopPropagation()} className={`flex justify-between items-center mt-3 pt-2.5 border-t ${urgent ? 'border-red-200' : 'border-slate-100'}`}>
         <div className="flex items-center gap-1">
           <button onClick={onEdit} className="text-xs font-medium text-masiTeal hover:bg-teal-50 px-2 py-1 rounded-md transition">Editar</button>
           <button onClick={onDelete} className="text-xs font-medium text-slate-400 hover:text-red-600 hover:bg-red-50 px-2 py-1 rounded-md transition">Excluir</button>

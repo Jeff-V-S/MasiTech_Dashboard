@@ -15,6 +15,8 @@ interface Props {
 export default function KanbanColumn({ stage, style, activities, onMove, onEdit, onDelete }: Props) {
   const [over, setOver] = useState(false);
   const idx = STAGES.indexOf(stage);
+  // Prioridade Alta sempre no topo da coluna; as demais mantêm a ordem de criação.
+  const sorted = [...activities].sort((a, b) => Number(b.priority === 'Alta') - Number(a.priority === 'Alta'));
 
   return (
     <div
@@ -53,7 +55,7 @@ export default function KanbanColumn({ stage, style, activities, onMove, onEdit,
             Arraste uma OS para cá
           </div>
         )}
-        {activities.map(act => (
+        {sorted.map(act => (
           <ActivityCard
             key={act.id}
             activity={act}
