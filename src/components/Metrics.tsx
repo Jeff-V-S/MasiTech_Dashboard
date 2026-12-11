@@ -6,7 +6,7 @@ export default function Metrics({ activities }: { activities: Activity[] }) {
   const pct = activities.length ? Math.round((done / activities.length) * 100) : 0;
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
+    <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-9 gap-3">
       {STAGES.map(stage => {
         const style = STAGE_STYLES[stage];
         const count = activities.filter(a => a.stage === stage).length;
@@ -24,7 +24,7 @@ export default function Metrics({ activities }: { activities: Activity[] }) {
           </div>
         );
       })}
-      <div className="col-span-2 sm:col-span-3 lg:col-span-1 rounded-2xl p-4 text-white shadow-lift bg-gradient-to-br from-masiNavy via-[#14395f] to-masiTeal flex flex-col justify-between">
+      <div className="col-span-2 sm:col-span-4 lg:col-span-1 rounded-2xl p-4 text-white shadow-lift bg-gradient-to-br from-masiNavy via-[#14395f] to-masiTeal flex flex-col justify-between">
         <div className="flex items-center justify-between">
           <p className="text-[11px] text-teal-200 font-semibold uppercase tracking-wider">Progresso</p>
           <p className="text-[11px] text-teal-100/80 tabular-nums">{done}/{activities.length}</p>

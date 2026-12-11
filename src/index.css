@@ -9,7 +9,7 @@ body {
     #f6f8fb;
 }
 
-.kanban-col { min-width: 250px; max-width: 320px; }
+.kanban-col { min-width: 220px; max-width: 320px; }
 .custom-scroll::-webkit-scrollbar { height: 8px; width: 6px; }
 .custom-scroll::-webkit-scrollbar-track { background: transparent; }
 .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }

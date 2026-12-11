@@ -1,5 +1,7 @@
 export const STAGES = [
   'Preparo do Material',
+  'Corte',
+  'Montagem',
   'Soldagem',
   'Acabamento',
   'Pintura',
@@ -62,6 +64,8 @@ export interface StageStyle {
 
 export const STAGE_STYLES: Record<Stage, StageStyle> = {
   'Preparo do Material': { label: 'Preparo', title: 'Preparo Material', border: 'border-amber-300', text: 'text-amber-700', metric: 'border-l-amber-500', dot: 'bg-amber-500', soft: 'bg-amber-50 text-amber-700 ring-amber-200' },
+  'Corte': { label: 'Corte', title: 'Corte', border: 'border-lime-300', text: 'text-lime-700', metric: 'border-l-lime-500', dot: 'bg-lime-500', soft: 'bg-lime-50 text-lime-700 ring-lime-200' },
+  'Montagem': { label: 'Montagem', title: 'Montagem', border: 'border-blue-300', text: 'text-blue-700', metric: 'border-l-blue-500', dot: 'bg-blue-500', soft: 'bg-blue-50 text-blue-700 ring-blue-200' },
   'Soldagem': { label: 'Soldagem', title: 'Soldagem', border: 'border-indigo-300', text: 'text-indigo-700', metric: 'border-l-indigo-500', dot: 'bg-indigo-500', soft: 'bg-indigo-50 text-indigo-700 ring-indigo-200' },
   'Acabamento': { label: 'Acabamento', title: 'Acabamento', border: 'border-purple-300', text: 'text-purple-700', metric: 'border-l-purple-500', dot: 'bg-purple-500', soft: 'bg-purple-50 text-purple-700 ring-purple-200' },
   'Pintura': { label: 'Pintura', title: 'Pintura', border: 'border-sky-300', text: 'text-sky-700', metric: 'border-l-sky-500', dot: 'bg-sky-500', soft: 'bg-sky-50 text-sky-700 ring-sky-200' },

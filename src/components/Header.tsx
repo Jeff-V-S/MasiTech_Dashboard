@@ -11,7 +11,7 @@ export default function Header({ synced, onNew }: Props) {
 
   return (
     <header className="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
-      <div className="max-w-[1720px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-4">
+      <div className="max-w-[1920px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <img src="/logo.png" alt="Masitech Installation" className="h-14 w-auto select-none" draggable={false} />
           <div className="hidden sm:block h-10 w-px bg-slate-200" />
